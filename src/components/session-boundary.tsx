@@ -33,11 +33,15 @@ export function SessionBoundary({
       channel?.postMessage({ type: "lock" });
       void fetch("/auth/logout", { method: "POST", credentials: "same-origin" })
         .catch(() => {})
-        .finally(() => window.location.replace("/entrar?motivo=inatividade"));
+        .finally(() => window.location.replace("/entrar"));
     };
     const activity = () => {
+      if (policy.idleTimeoutMs === null) return;
       const now = Date.now();
-      if (now - last.current > policy.idleTimeoutMs) {
+      if (
+        policy.idleTimeoutMs !== null &&
+        now - last.current > policy.idleTimeoutMs
+      ) {
         close();
         return;
       }
@@ -61,41 +65,56 @@ export function SessionBoundary({
     events.forEach((name) =>
       window.addEventListener(name, activity, { passive: true }),
     );
-    const interval = window.setInterval(() => {
-      const idle = Date.now() - last.current;
-      if (idle > policy.idleTimeoutMs) {
-        close();
-        return;
-      }
-      if (idle < 60000 && document.visibilityState === "visible")
-        void fetch("/api/session", {
-          method: "POST",
-          credentials: "same-origin",
+    let checking = false;
+    const check = () => {
+      if (checking || closing || document.visibilityState !== "visible") return;
+      checking = true;
+      void fetch("/api/session", { method: "POST", credentials: "same-origin" })
+        .then(async (r) => {
+          if (r.status === 401) return close();
+          const data = await r.json();
+          if (r.status === 403) {
+            if (data.code === "MFA_REQUIRED") {
+              closing = true;
+              window.location.replace(
+                `/seguranca?next=${encodeURIComponent(window.location.pathname + window.location.search)}`,
+              );
+            } else close();
+          }
+          if (r.ok) policy = parseSessionPolicy(data.policy) ?? policy;
         })
-          .then(async (r) => {
-            if (r.status === 401) return close();
-            const data = await r.json();
-            if (r.status === 403) {
-              if (data.code === "MFA_REQUIRED") {
-                closing = true;
-                window.location.replace(
-                  `/seguranca?next=${encodeURIComponent(window.location.pathname + window.location.search)}`,
-                );
-              } else close();
-            }
-            if (r.ok) policy = parseSessionPolicy(data.policy) ?? policy;
-          })
-          .catch(() => {});
-    }, 30000);
+        .catch(() => {})
+        .finally(() => {
+          checking = false;
+        });
+    };
+    const interval = window.setInterval(
+      () => {
+        const idle = Date.now() - last.current;
+        if (policy.idleTimeoutMs !== null && idle > policy.idleTimeoutMs) {
+          close();
+          return;
+        }
+        if (policy.idleTimeoutMs === null || idle < 60000) check();
+      },
+      sessionPolicy.idleTimeoutMs === null ? 120000 : 30000,
+    );
     const focus = () => {
-      if (Date.now() - last.current > policy.idleTimeoutMs) close();
+      if (
+        policy.idleTimeoutMs !== null &&
+        Date.now() - last.current > policy.idleTimeoutMs
+      )
+        close();
+      else if (policy.idleTimeoutMs === null) check();
     };
     window.addEventListener("focus", focus);
+    document.addEventListener("visibilitychange", focus);
     return () => {
       clearInterval(interval);
       channel?.close();
       events.forEach((name) => window.removeEventListener(name, activity));
       window.removeEventListener("focus", focus);
+      document.removeEventListener("visibilitychange", focus);
     };
   }, [mode, sessionPolicy]);
   if (locked)

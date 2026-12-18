@@ -7,7 +7,7 @@
 - Condições propostas/aceitas, entrada antes do início e quitação antes da conclusão.
 - Adaptador Mercado Pago Checkout Pro, desligado por padrão, com webhook validado, consulta ao provedor, worker restrito e conciliação transacional.
 - Separação entre teste e dinheiro real; devoluções em eventos próprios.
-- Sessão com duração máxima, bloqueio por inatividade e MFA recente para operações de cobrança.
+- Sessão contínua do proprietário e MFA recente para operações de cobrança, após migração.
 - Navegação inferior para celular e módulos carregados sob demanda.
 
 ## Próxima passagem: homologação da fundação

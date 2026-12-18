@@ -4,23 +4,23 @@ O objetivo é restringir o acesso ao proprietário e permitir evolução sem per
 
 ## Controles implementados — v0.4
 
-| Controle                | Implementação                                                                                                                                                  |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Proprietário exclusivo  | UUID no servidor e registro privado no banco; nenhum uso de `user_metadata` para autorização                                                                   |
-| Segundo fator           | TOTP e exigência de `aal2` tanto nas verificações do servidor quanto no RLS                                                                                    |
-| Sessão limitada         | 8 horas desde criação no Auth, 60 minutos de inatividade no banco após a atualização de personalização, bloqueio de tela e coordenação de atividade entre abas |
-| Confirmação de operação | TOTP nos últimos 30 minutos para checkout e reconciliação após a atualização de personalização                                                                 |
-| Sessão ativa            | `getUser` e claims verificados; política consulta existência da sessão no Auth                                                                                 |
-| Dados privados          | RLS ativado e forçado em todas as tabelas `pomar_`; sem permissões de tabela para `anon`                                                                       |
-| Escrita                 | Validação Zod, lista fixa de comandos/colunas, versão por registro e transação no banco                                                                        |
-| Financeiro              | Centavos inteiros, soma de parcelas/alocações verificada, bloqueio de sobrepagamento e preservação de originais                                                |
-| Tentativas repetidas    | UUID de comando e conteúdo comparados no mesmo RPC/transação                                                                                                   |
-| Histórico               | Triggers gravam alterações; usuário da aplicação não pode inserir, alterar ou excluir eventos de auditoria                                                     |
-| Sessão no navegador     | Cookies HttpOnly, SameSite=Lax e Secure fora do desenvolvimento                                                                                                |
-| Requisições             | Verificação de Origin nas escritas, JSON limitado a 512 KB e redirecionamentos internos fixos                                                                  |
-| Respostas               | Cache privado/no-store, CSP com nonce por resposta, bloqueio de frame e orientação de não indexar                                                              |
-| Exportações             | JSON validado e neutralização de fórmulas em células CSV                                                                                                       |
-| Credenciais             | Sem segredo administrativo no código ou no cliente; `.env.local` ignorado pelo Git                                                                             |
+| Controle                | Implementação                                                                                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Proprietário exclusivo  | UUID no servidor e registro privado no banco; nenhum uso de `user_metadata` para autorização                                                       |
+| Segundo fator           | TOTP recente nas operações sensíveis; login com senha após a migração de sessão contínua                                                           |
+| Sessão contínua         | Sem relógio de inatividade ou duração máxima na Central após a migração; sessão ativa do Auth, revogação e guarda não bloqueada continuam exigidas |
+| Confirmação de operação | TOTP nos últimos 30 minutos para checkout, reconciliação e troca de senha                                                                          |
+| Sessão ativa            | `getUser` e claims verificados; política consulta existência da sessão no Auth                                                                     |
+| Dados privados          | RLS ativado e forçado em todas as tabelas `pomar_`; sem permissões de tabela para `anon`                                                           |
+| Escrita                 | Validação Zod, lista fixa de comandos/colunas, versão por registro e transação no banco                                                            |
+| Financeiro              | Centavos inteiros, soma de parcelas/alocações verificada, bloqueio de sobrepagamento e preservação de originais                                    |
+| Tentativas repetidas    | UUID de comando e conteúdo comparados no mesmo RPC/transação                                                                                       |
+| Histórico               | Triggers gravam alterações; usuário da aplicação não pode inserir, alterar ou excluir eventos de auditoria                                         |
+| Sessão no navegador     | Cookies HttpOnly, SameSite=Lax e Secure fora do desenvolvimento                                                                                    |
+| Requisições             | Verificação de Origin nas escritas, JSON limitado a 512 KB e redirecionamentos internos fixos                                                      |
+| Respostas               | Cache privado/no-store, CSP com nonce por resposta, bloqueio de frame e orientação de não indexar                                                  |
+| Exportações             | JSON validado e neutralização de fórmulas em células CSV                                                                                           |
+| Credenciais             | Sem segredo administrativo no código ou no cliente; `.env.local` ignorado pelo Git                                                                 |
 
 A política de scripts de produção não usa `unsafe-eval`; o desenvolvimento precisa dessa permissão para a ferramenta do framework. Estilos inline são permitidos para indicadores/estilos do React. Não há scripts de analytics, CDN de fontes nem envio automático de dados a outros serviços.
 

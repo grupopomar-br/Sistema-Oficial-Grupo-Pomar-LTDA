@@ -178,11 +178,15 @@ test("política de sessão depende da migração: fallback apenas para RPC ausen
   const calls = [];
   const legacy = await touchOwnerSession(async (name) => {
     calls.push(name);
-    return name.endsWith("v2")
+    return name.endsWith("v2") || name.endsWith("v3")
       ? { data: null, error: { code: "PGRST202" } }
       : { data: "granted", error: null };
   });
-  assert.deepEqual(calls, ["pomar_touch_session_v2", "pomar_touch_session"]);
+  assert.deepEqual(calls, [
+    "pomar_touch_session_v3",
+    "pomar_touch_session_v2",
+    "pomar_touch_session",
+  ]);
   assert.deepEqual(legacy.policy, LEGACY_SESSION_POLICY);
   const policy = { idleTimeoutMs: 3600000, sensitiveMfaSeconds: 1800 };
   const current = await touchOwnerSession(async () => ({
@@ -190,6 +194,16 @@ test("política de sessão depende da migração: fallback apenas para RPC ausen
     error: null,
   }));
   assert.deepEqual(current.policy, policy);
+  const continuous = { idleTimeoutMs: null, sensitiveMfaSeconds: 1800 };
+  assert.deepEqual(
+    (
+      await touchOwnerSession(async () => ({
+        data: { status: "granted", policy: continuous },
+        error: null,
+      }))
+    ).policy,
+    continuous,
+  );
   assert.equal(
     sessionPolicy({ idleTimeoutMs: 999999999, sensitiveMfaSeconds: 99999999 }),
     null,

@@ -48,6 +48,10 @@ Use a lâmpada do cabeçalho para capturar uma ideia rapidamente. Descreva conte
 
 ## Sessão e valores sensíveis
 
-Na nuvem, a sessão tem bloqueio por inatividade e tempo máximo de duração. Ao gerar checkout ou conferir um pagamento, pode ser necessário confirmar novamente o autenticador. Esse comportamento protege operações sensíveis, sem depender apenas do botão de ocultar valores.
+Com a sessão contínua instalada, a entrada é feita com e-mail e senha e a Central não impõe limite de inatividade ou duração. Ao gerar checkout, conciliar pagamentos ou alterar a senha, ainda pode ser necessário confirmar o autenticador. Use Sair em aparelhos compartilhados. Revogação, limites do provedor ou remoção de cookies podem exigir um novo login.
+
+## Metas pessoais
+
+Acesse Metas pelo menu. Escolha o ano, defina o propósito em Direção, crie objetivos por área e selecione uma forma de acompanhamento: etapas realizadas ou um indicador numérico com valor inicial e alvo. Registre o total real em cada medição. Revise a prioridade da próxima semana em Revisões. O conteúdo é reservado ao proprietário e pode ser exportado separadamente. Veja [o guia de ativação](METAS_2027_E_SESSAO.md).
 
 O indicador financeiro é gerencial e bruto; não equivale ao saldo de um banco ou à disponibilidade para saque. O armazenamento específico de dados bancários de maior risco exige a etapa de cofre/criptografia e homologação indicada no roadmap.

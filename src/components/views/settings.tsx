@@ -353,21 +353,23 @@ export default function Settings({ today, navigate }: ViewProps) {
           <div>
             <h3>
               {mode === "cloud"
-                ? "Sessão com autenticação e segundo fator"
+                ? sessionPolicy.idleTimeoutMs === null
+                  ? "Sessão contínua do proprietário"
+                  : "Sessão com autenticação e segundo fator"
                 : "Autenticação da nuvem ainda não ativada neste espaço"}
             </h3>
             <p>
               {mode === "cloud"
                 ? "O acesso é verificado no servidor e nas políticas do banco. Não há cadastro público de usuários."
-                : "Este é o ambiente local de desenvolvimento. O login exclusivo e a autenticação de dois fatores serão utilizados ao conectar o Supabase."}
+                : "Este é o ambiente local de desenvolvimento. A política de acesso será definida pelo banco conectado."}
             </p>
             {mode === "cloud" && (
               <p>
-                A sessão bloqueia após {sessionPolicy.idleTimeoutMs / 60000}{" "}
-                minutos sem atividade. A confirmação do autenticador para
-                operações financeiras vale por{" "}
-                {sessionPolicy.sensitiveMfaSeconds / 60} minutos. O limite total
-                da sessão é de oito horas.
+                {sessionPolicy.idleTimeoutMs === null
+                  ? "A Central permanece conectada enquanto a sessão do Supabase estiver válida. Você pode sair quando quiser. "
+                  : `A sessão bloqueia após ${sessionPolicy.idleTimeoutMs / 60000} minutos sem atividade e tem limite de oito horas. `}
+                A confirmação do autenticador para operações sensíveis vale por{" "}
+                {sessionPolicy.sensitiveMfaSeconds / 60} minutos.
               </p>
             )}
           </div>

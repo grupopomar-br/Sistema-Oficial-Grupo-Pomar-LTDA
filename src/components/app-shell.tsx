@@ -53,6 +53,7 @@ import { ProfileAvatar } from "./profile-avatar";
 const Meetings = dynamic(() => import("./views/meetings"), {
   loading: Skeleton,
 });
+const Goals = dynamic(() => import("./views/goals"), { loading: Skeleton });
 const Week = dynamic(() => import("./views/week"), { loading: Skeleton });
 const MeetingEditor = dynamic(() => import("./meeting-editor"), { ssr: false });
 const ProjectMediaDialog = dynamic(() => import("./project-media"), {
@@ -92,6 +93,7 @@ const EntityModal = dynamic(() => import("./entity-modal"), { ssr: false });
 const navigation = [
   { id: "overview", label: "Visão geral", icon: LayoutDashboard },
   { id: "week", label: "Semana", icon: CalendarDays },
+  { id: "goals", label: "Metas", icon: Target },
   { id: "projects", label: "Projetos", icon: FolderKanban },
   { id: "tasks", label: "Tarefas", icon: ListTodo },
   { id: "clients", label: "Clientes", icon: Users },
@@ -367,33 +369,35 @@ function Shell({ initialView = "overview" }: { initialView?: View }) {
               <Bell size={18} />
               {notificationFeed.unread > 0 && <span />}
             </button>
-            <Button
-              variant="primary"
-              disabled={loading || saving || !!error}
-              onClick={() =>
-                open({
-                  kind:
-                    view === "clients"
-                      ? "client"
-                      : view === "tasks"
-                        ? "task"
-                        : view === "commercial"
-                          ? "opportunity"
-                          : "project",
-                })
-              }
-            >
-              <Plus size={17} />
-              <span>
-                {view === "clients"
-                  ? "Novo cliente"
-                  : view === "tasks"
-                    ? "Nova tarefa"
-                    : view === "commercial"
-                      ? "Oportunidade"
-                      : "Novo projeto"}
-              </span>
-            </Button>
+            {view !== "goals" && (
+              <Button
+                variant="primary"
+                disabled={loading || saving || !!error}
+                onClick={() =>
+                  open({
+                    kind:
+                      view === "clients"
+                        ? "client"
+                        : view === "tasks"
+                          ? "task"
+                          : view === "commercial"
+                            ? "opportunity"
+                            : "project",
+                  })
+                }
+              >
+                <Plus size={17} />
+                <span>
+                  {view === "clients"
+                    ? "Novo cliente"
+                    : view === "tasks"
+                      ? "Nova tarefa"
+                      : view === "commercial"
+                        ? "Oportunidade"
+                        : "Novo projeto"}
+                </span>
+              </Button>
+            )}
           </div>
         </header>
         <main id="main-content" className="main-content">
@@ -450,6 +454,9 @@ function Shell({ initialView = "overview" }: { initialView?: View }) {
               {view === "results" && <GoogleResults {...viewProps} />}
               {view === "meetings" && <Meetings {...viewProps} />}
               {view === "week" && <Week {...viewProps} />}
+              {view === "goals" && (
+                <Goals today={today} hiddenValues={hiddenValues} />
+              )}
               {view === "notifications" && <Notifications {...viewProps} />}
               {view === "ideas" && <Ideas {...viewProps} />}
               {view === "methodologies" && <Methodologies />}
@@ -527,7 +534,7 @@ function Shell({ initialView = "overview" }: { initialView?: View }) {
             { id: "overview", label: "Início", icon: LayoutDashboard },
             { id: "tasks", label: "Tarefas", icon: ListTodo },
             { id: "collections", label: "Cobranças", icon: CreditCard },
-            { id: "ideas", label: "Ideias", icon: Lightbulb },
+            { id: "goals", label: "Metas", icon: Target },
           ] as const
         ).map((item) => {
           const Icon = item.icon;

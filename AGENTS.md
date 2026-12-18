@@ -4,7 +4,7 @@
 - Repositório pode estar público: nunca incluir dados empresariais reais, credenciais, dumps, documentos internos ou backups de operação.
 - Sem dependência de fornecedor de hospedagem. Supabase é configurado manualmente conforme `docs/CONFIGURACAO.md`.
 - Modo local é de desenvolvimento e persiste no navegador; nunca habilitá-lo em produção ou usá-lo como fallback silencioso de falha na nuvem.
-- Operações na nuvem exigem proprietário validado, sessão ativa e MFA; as políticas SQL também devem negar acesso a outros usuários.
+- Operações na nuvem exigem proprietário validado e sessão ativa; as políticas SQL também devem negar acesso a outros usuários. A partir da migração de sessão contínua, entrada por senha sem MFA obrigatório no login e sem limite local por tempo/inatividade. MFA recente continua obrigatório em operações financeiras sensíveis e troca de senha.
 - Dinheiro em centavos inteiros. Contrato, vencimento e recebimento são eventos diferentes; pagamentos e estornos são transacionais e idempotentes.
 - Antes de concluir, executar checks pertinentes e registrar limites reais de validação.
 - Fluxo: branch própria, implementação, testes, revisão e commit. Não forçar atualizações de branches existentes.

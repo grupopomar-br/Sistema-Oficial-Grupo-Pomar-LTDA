@@ -1,7 +1,7 @@
 export const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 export const SENSITIVE_MFA_MAX_SECONDS = 300;
 export type SessionPolicy = {
-  idleTimeoutMs: number;
+  idleTimeoutMs: number | null;
   sensitiveMfaSeconds: number;
 };
 export const LEGACY_SESSION_POLICY: SessionPolicy = {
@@ -11,6 +11,8 @@ export const LEGACY_SESSION_POLICY: SessionPolicy = {
 export function sessionPolicy(value: unknown): SessionPolicy | null {
   if (!value || typeof value !== "object") return null;
   const v = value as Record<string, unknown>;
+  if (v.idleTimeoutMs === null && v.sensitiveMfaSeconds === 1800)
+    return { idleTimeoutMs: null, sensitiveMfaSeconds: 1800 };
   if (v.idleTimeoutMs === 3600000 && v.sensitiveMfaSeconds === 1800)
     return { idleTimeoutMs: 3600000, sensitiveMfaSeconds: 1800 };
   if (
@@ -22,10 +24,15 @@ export function sessionPolicy(value: unknown): SessionPolicy | null {
 }
 export async function touchOwnerSession(
   rpc: (
-    name: "pomar_touch_session_v2" | "pomar_touch_session",
+    name:
+      | "pomar_touch_session_v3"
+      | "pomar_touch_session_v2"
+      | "pomar_touch_session",
   ) => PromiseLike<{ data: unknown; error: { code?: string } | null }>,
 ) {
-  const result = await rpc("pomar_touch_session_v2");
+  let result = await rpc("pomar_touch_session_v3");
+  if (result.error?.code === "PGRST202")
+    result = await rpc("pomar_touch_session_v2");
   if (result.error?.code === "PGRST202") {
     const legacy = await rpc("pomar_touch_session");
     return {

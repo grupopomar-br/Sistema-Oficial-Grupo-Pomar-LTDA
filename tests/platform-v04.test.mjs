@@ -115,30 +115,53 @@ before(async () => {
   );
 });
 after(async () => await db?.close());
-test("sessão exige MFA recente para iniciar e expira no banco por tempo/inatividade", async () => {
-  await actor(owner, "aal2", Math.floor(Date.now() / 1000) - 1801);
-  assert.equal(
-    (await db.query("select pomar_touch_session() s")).rows[0].s,
-    "needs_mfa",
-  );
+test("sessão contínua aceita senha, preserva revogação e MFA financeiro", async () => {
+  await actor(owner, "aal1");
   assert.equal((await db.query("select pomar_access() ok")).rows[0].ok, false);
-  await actor();
-  assert.equal(
-    (await db.query("select pomar_touch_session() s")).rows[0].s,
-    "granted",
+  assert.deepEqual(
+    (await db.query("select pomar_touch_session_v3() s")).rows[0].s,
+    {
+      status: "granted",
+      policy: { idleTimeoutMs: null, sensitiveMfaSeconds: 1800 },
+    },
   );
   assert.equal((await db.query("select pomar_access() ok")).rows[0].ok, true);
+  assert.equal(
+    (await db.query("select pomar_private.recent_mfa() ok")).rows[0].ok,
+    false,
+  );
   await admin();
   await db.query(
-    "update pomar_private.session_guard set last_activity_at=now()-interval '61 minutes' where session_id=$1",
+    "update pomar_private.session_guard set last_activity_at=now()-interval '30 days' where session_id=$1",
     [session],
   );
-  await actor();
+  await db.query(
+    "update auth.sessions set created_at=now()-interval '30 days' where id=$1",
+    [session],
+  );
+  await actor(owner, "aal1");
+  assert.equal((await db.query("select pomar_access() ok")).rows[0].ok, true);
   assert.equal(
-    (await db.query("select pomar_touch_session() s")).rows[0].s,
+    (await db.query("select pomar_touch_session_v3() s")).rows[0].s.status,
+    "granted",
+  );
+  await db.query("select pomar_lock_session()");
+  assert.equal((await db.query("select pomar_access() ok")).rows[0].ok, false);
+  assert.equal(
+    (await db.query("select pomar_touch_session_v3() s")).rows[0].s.status,
     "denied",
   );
-  assert.equal((await db.query("select pomar_access() ok")).rows[0].ok, false);
+  const expired = uuid();
+  await admin();
+  await db.query(
+    "insert into auth.sessions(id,user_id,not_after) values($1,$2,now()-interval '1 minute')",
+    [expired, owner],
+  );
+  await actor(owner, "aal1", 0, expired);
+  assert.equal(
+    (await db.query("select pomar_touch_session_v3() s")).rows[0].s.status,
+    "denied",
+  );
   session = uuid();
   await admin();
   await db.query("insert into auth.sessions(id,user_id) values($1,$2)", [
@@ -147,32 +170,13 @@ test("sessão exige MFA recente para iniciar e expira no banco por tempo/inativi
   ]);
   await actor();
   assert.equal(
-    (await db.query("select pomar_touch_session() s")).rows[0].s,
+    (await db.query("select pomar_touch_session_v3() s")).rows[0].s.status,
     "granted",
   );
-  const old = uuid();
-  await admin();
-  await db.query(
-    "insert into auth.sessions(id,user_id,created_at) values($1,$2,now()-interval '9 hours')",
-    [old, owner],
-  );
-  await actor(owner, "aal2", Math.floor(Date.now() / 1000), old);
   assert.equal(
-    (await db.query("select pomar_touch_session() s")).rows[0].s,
-    "denied",
+    (await db.query("select pomar_private.recent_mfa() ok")).rows[0].ok,
+    true,
   );
-  const providerExpired = uuid();
-  await admin();
-  await db.query(
-    "insert into auth.sessions(id,user_id,not_after) values($1,$2,now()-interval '1 minute')",
-    [providerExpired, owner],
-  );
-  await actor(owner, "aal2", Math.floor(Date.now() / 1000), providerExpired);
-  assert.equal(
-    (await db.query("select pomar_touch_session() s")).rows[0].s,
-    "denied",
-  );
-  await actor();
 });
 test("ideias viram uma tarefa uma única vez e outro usuário continua sem acesso", async () => {
   const id = uuid(),
