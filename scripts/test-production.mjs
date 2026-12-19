@@ -66,6 +66,7 @@ try {
     "/api/billing/charges",
     "/api/billing/reconcile",
     "/api/session",
+    "/api/goals",
     "/api/profile",
     "/api/notifications/read",
     "/api/notifications/device",
@@ -88,6 +89,10 @@ try {
     // Readiness details remain behind the owner/session/MFA check.
     assert.equal((await status.json()).code, undefined);
   }
+  const goals = await fetch(origin + "/api/goals?year=2027");
+  assert.equal(goals.status, 503);
+  assert.ok(goals.headers.get("cache-control")?.includes("no-store"));
+  assert.equal((await goals.json()).plan, undefined);
   const notices = await fetch(origin + "/api/notifications");
   assert.equal(notices.status, 503);
   const vip = await fetch(origin + "/envio-vip");

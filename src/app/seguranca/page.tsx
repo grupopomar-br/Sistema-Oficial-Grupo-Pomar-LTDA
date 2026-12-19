@@ -36,8 +36,8 @@ export default async function Page({
       </h2>
       <p>
         {factors.data.totp.length
-          ? "Use o código do seu aplicativo autenticador para continuar."
-          : "Configure um aplicativo autenticador antes de acessar os dados. Guarde a configuração em um local protegido."}
+          ? "Use o código do seu aplicativo autenticador para confirmar esta operação."
+          : "Configure um aplicativo autenticador para confirmar operações sensíveis. Guarde a configuração em um local protegido."}
       </p>
       <MfaForm
         factors={factors.data.totp.map((item) => ({

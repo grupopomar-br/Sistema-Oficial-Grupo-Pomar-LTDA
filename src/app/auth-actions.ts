@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { parseEnvironment, safeNext } from "@/lib/config/environment";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { verifiedOwner, authorizedOwner } from "@/lib/server/access";
+import { verifiedOwner, sensitiveOwner } from "@/lib/server/access";
 export type AuthState = { error?: string; success?: string };
 async function actionOrigin() {
   const config = parseEnvironment(process.env);
@@ -38,7 +38,7 @@ export async function signIn(
     await supabase.auth.signOut({ scope: "local" });
     return { error: "Este usuário não está autorizado a acessar a Central." };
   }
-  redirect("/seguranca");
+  redirect("/central");
 }
 export async function requestPasswordReset(
   _previous: AuthState,
@@ -132,7 +132,7 @@ export async function changePassword(
 ): Promise<AuthState> {
   try {
     await actionOrigin();
-    const owner = await authorizedOwner(false);
+    const owner = await sensitiveOwner(false);
     const parsed = z
       .object({
         password: z.string().min(12).max(128),

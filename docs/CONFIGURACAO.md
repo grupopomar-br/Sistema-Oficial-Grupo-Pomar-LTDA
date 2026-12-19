@@ -7,7 +7,7 @@ Este procedimento deve ser feito no **projeto novo destinado à Central Operacio
 1. Crie o projeto na organização da empresa. Escolha uma região adequada à operação e guarde a senha do banco em um gerenciador de senhas.
 2. Proteja a conta administrativa do Supabase e a conta do GitHub com segundo fator. Guarde códigos de recuperação fora do mesmo dispositivo.
 3. No Supabase, em Authentication, desabilite novos cadastros públicos e login anônimo. Mantenha apenas o provedor de e-mail/senha necessário.
-4. Habilite MFA por aplicativo autenticador (TOTP). Não dependa de SMS para acessar este sistema.
+4. Mantenha MFA por aplicativo autenticador (TOTP) para operações sensíveis. Não dependa de SMS.
 5. Em Authentication > Users, crie manualmente o único usuário proprietário, com seu e-mail e uma senha forte. Para esse usuário criado pelo administrador, confirme o e-mail pelo procedimento do painel. Anote o **User ID/UUID**, não o ID da organização.
 
 Não envie senha, chave secreta, token administrativo ou códigos do autenticador pelo chat ou pelo Git.
@@ -35,7 +35,7 @@ supabase/02_proprietario.sql
 
 Substitua somente `00000000-0000-0000-0000-000000000000` pelo UUID do usuário criado em Authentication > Users e execute. O script recusa o placeholder, usuário inexistente ou a troca de um proprietário já definido. Ele cria preferências e três áreas genéricas; não inclui clientes nem movimentações financeiras.
 
-A sessão exige TOTP recente ao abrir e expira após 8 horas desde o login. Com a atualização de personalização, o bloqueio ocorre após 60 minutos sem atividade e a confirmação recente vale por 30 minutos nas operações financeiras. Até aplicar essa atualização manualmente, continuam os limites anteriores de 15 e 5 minutos. Veja [a ativação incremental](PERSONALIZACAO.md).
+Após a migração de sessão contínua, a entrada utiliza e-mail e senha, sem limites de inatividade ou duração absoluta impostos pela Central. A revogação no Auth, as políticas de sessão do provedor, a validade dos cookies e a confirmação recente de MFA nas operações sensíveis permanecem. Sem essa migração, valem os limites e o MFA de entrada da versão anterior. Veja [a ativação incremental](METAS_2027_E_SESSAO.md).
 
 A aplicação exige que o UUID em `POMAR_OWNER_USER_ID` e o proprietário definido no banco sejam o mesmo. Mantenha `pomar_private` fora dos schemas expostos pela Data API. Não conceda permissões adicionais a `anon`, `authenticated` ou `PUBLIC` para contornar erros.
 
@@ -51,7 +51,7 @@ Copie `.env.example` para `.env.local` e preencha localmente:
 | `POMAR_ENVIRONMENT`                    | `development` no computador, `staging` em homologação, `production` na operação                         |
 | `POMAR_OWNER_USER_ID`                  | UUID do único proprietário, somente no ambiente do servidor                                             |
 
-A chave pública é destinada à aplicação; a segurança dos dados depende das políticas de proprietário, segundo fator e sessão ativa. Esta implementação não precisa de `sb_secret_...`, `service_role`, senha do banco ou token administrativo. O servidor valida a configuração e recusa formatos inadequados.
+A chave pública é destinada à aplicação; a segurança dos dados depende das políticas de proprietário e sessão ativa; operações sensíveis também exigem o segundo fator. Esta implementação não precisa de `sb_secret_...`, `service_role`, senha do banco ou token administrativo. O servidor valida a configuração e recusa formatos inadequados.
 
 Reinicie `npm run dev` após mudar as variáveis. Uma configuração incompleta da nuvem gera uma tela de configuração/erro; não muda silenciosamente para um banco local.
 
@@ -69,7 +69,7 @@ A recuperação usa PKCE: solicite e abra o link no mesmo navegador em que inici
 ## 5. Primeiro login e conferência
 
 1. Abra `/entrar` e use o usuário criado manualmente.
-2. Configure o aplicativo autenticador, guarde sua configuração de recuperação em local protegido e confirme o código de seis dígitos.
+2. Com a sessão contínua instalada, confira a entrada sem código. Mantenha o aplicativo autenticador para as operações sensíveis; guarde sua configuração de recuperação em local protegido.
 3. Confira que a Central abriu vazia, com suas áreas genéricas, sem exemplos fictícios.
 4. Cadastre um cliente de teste, projeto e tarefa. Recarregue e confira persistência.
 5. Registre um contrato de teste de R$ 100,01 em três parcelas e confira a soma. Registre um recebimento parcial; veja o saldo e a entrada no mês correto.

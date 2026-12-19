@@ -29,6 +29,6 @@ O histórico permite editar, arquivar e restaurar. Edições concorrentes são r
 
 Aplicar manualmente, uma vez, [resultados_google_e_avisos_personalizados](../supabase/migrations/20261103041048_resultados_google_e_avisos_personalizados.sql), depois da migração de reuniões/notificações. O novo RPC de snapshot tem compatibilidade com a versão anterior enquanto a instalação estiver pendente. Falhas de acesso, rede ou banco não são convertidas em dados vazios.
 
-Tabela com RLS forçado, acesso do proprietário com sessão/MFA, vínculo de cliente por proprietário, auditoria, idempotência e controle de versão. Nenhum registro real é criado pelo código ou pelos testes.
+Tabela com RLS forçado, acesso do proprietário com sessão autorizada, vínculo de cliente por proprietário, auditoria, idempotência e controle de versão. Nenhum registro real é criado pelo código ou pelos testes.
 
 Referência: [métricas oficiais do Google](https://support.google.com/business/answer/9918094?hl=pt-BR).

@@ -22,7 +22,7 @@ A aplicação funciona com o banco anterior enquanto a atualização manual est�
 
 ## Sessão
 
-Após a migração, o bloqueio ocorre com **60 minutos sem atividade** e o TOTP recente vale por **30 minutos** nas operações que o exigem. O limite absoluto continua em oito horas desde o login. MFA, proprietário, revogação, guarda de sessão e RLS continuam obrigatórios. A tela mostra a política efetivamente instalada, não uma preferência local que desvie do banco. Uma solicitação de nova confirmação de MFA não encerra a sessão de senha por si só.
+Nesta versão anterior (antes da migração de [sessão contínua](METAS_2027_E_SESSAO.md)), o bloqueio ocorre com **60 minutos sem atividade** e o TOTP recente vale por **30 minutos** nas operações que o exigem. O limite absoluto continua em oito horas desde o login. MFA, proprietário, revogação, guarda de sessão e RLS continuam obrigatórios. A tela mostra a política efetivamente instalada, não uma preferência local que desvie do banco. Uma solicitação de nova confirmação de MFA não encerra a sessão de senha por si só.
 
 ## Persistência e limites
 

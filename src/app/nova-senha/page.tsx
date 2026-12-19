@@ -1,6 +1,7 @@
 import { AuthLayout, SetupPage } from "@/components/auth-layout";
 import { PasswordForm } from "@/components/auth-forms";
-import { ownerPage, AccessError } from "@/lib/server/access";
+import { sensitiveOwner, AccessError } from "@/lib/server/access";
+import { redirect } from "next/navigation";
 import { parseEnvironment } from "@/lib/config/environment";
 export default async function Page() {
   try {
@@ -9,8 +10,12 @@ export default async function Page() {
     return <SetupPage />;
   }
   try {
-    await ownerPage(true, "/nova-senha");
+    await sensitiveOwner(true);
   } catch (error) {
+    if (error instanceof AccessError && error.code === "MFA_REQUIRED")
+      redirect("/seguranca?next=/nova-senha");
+    if (error instanceof AccessError && error.status === 401)
+      redirect("/entrar");
     if (error instanceof AccessError)
       return <SetupPage message={error.message} />;
     throw error;

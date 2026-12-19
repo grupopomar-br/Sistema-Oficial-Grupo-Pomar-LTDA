@@ -24,11 +24,14 @@ No computador, o botão ao lado do título recolhe ou expande o menu lateral par
 | Alertas      | Prazos, cobranças, esperas e acompanhamento comercial; origem acessível pelo alerta                                                                    |
 | Histórico    | Eventos gravados pelo banco na nuvem e pelo domínio no desenvolvimento local                                                                           |
 | Preferências | Empresa, nome de exibição, áreas, foco diário, backup JSON e exportação financeira CSV                                                                 |
-| Acesso       | Login do proprietário, TOTP, sessão limitada a 8h, inatividade de 15min no banco e MFA recente para gerar links e reconciliar pagamentos               |
+| Metas        | Planejamento anual pessoal e privado, metas por área, progresso por medição ou etapas, revisões e reflexão cristã                                      |
+| Acesso       | E-mail e senha do proprietário, sem temporizador de sessão da Central após migração; MFA recente para operações sensíveis                              |
 
 Não há cadastro público, acesso de equipe nem portal de clientes nesta versão. A única interface externa é o pagamento de uma cobrança por link privado, sem acesso à Central. O repositório contém somente código, documentação técnica e exemplos fictícios. Dados de operação não devem ser enviados ao Git.
 
 O checkout Pix e sua prévia visual (`/pagamento/visualizar`) estão descritos em [CHECKOUT_PIX.md](docs/CHECKOUT_PIX.md), com migração incremental e roteiro de homologação. Conectar credenciais e ativar recebimentos reais são etapas separadas da publicação da interface.
+
+O planejamento anual e a sessão contínua estão descritos em [METAS_2027_E_SESSAO.md](docs/METAS_2027_E_SESSAO.md).
 
 ## Começar no computador
 
